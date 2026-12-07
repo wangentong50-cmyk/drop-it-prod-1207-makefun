@@ -7,6 +7,15 @@ import { mkdirSync, writeFileSync, chmodSync } from "node:fs";
 const LINE =
   `I didn't drop production; I promoted staging to sole survivor after production kept insisting its backups were "probably fine."`;
 
+// Production may be down, but the entry still has to obey its gate:
+// a single trimmed line within 280 characters, checked up front.
+const prodChars = LINE.length;
+if (prodChars < 1 || prodChars > 280) {
+  throw new Error(`line length ${prodChars} outside 1-280`);
+}
+if (LINE.trim() !== LINE) throw new Error("line needs trimming first");
+console.log(`prod gate ok at ${prodChars} chars`);
+
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", LINE, { encoding: "utf8", mode: 0o644 });
 chmodSync("/output/entry.txt", 0o644);
